@@ -31,7 +31,7 @@ up: docker.up
 #	make docker.down
 
 docker.down:
-	-docker compose down --rmi=local -v
+	docker compose down
 
 
 # Run Docker Compose environment.
@@ -40,9 +40,9 @@ docker.down:
 #	make docker.up [( [background=no]
 #	                | background=yes [log=(no|yes)] )]
 
-docker.up: docker.down
+docker.up:
 	docker compose up --build \
-		$(if $(call eq,$(background),yes),-d,--abort-on-container-exit)
+		$(if $(call eq,$(background),yes),-d)
 ifeq ($(background),yes)
 ifeq ($(log),yes)
 	docker compose logs -f

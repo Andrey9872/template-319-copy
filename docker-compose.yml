@@ -10,14 +10,30 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    ports:
+      - "127.0.0.1:5433:5432"
 
-  app:
-    build: .
+  migrate:
+    build:
+      context: .
+      target: build
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/postgres
+    command: ["./node_modules/.bin/prisma", "migrate", "deploy"]
     depends_on:
       db:
         condition: service_healthy
+
+  app:
+    build:
+      context: .
+      target: runtime
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/postgres
+    scale: 2
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
 
   nginx:
     image: nginx:alpine
